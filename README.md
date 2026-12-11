@@ -44,4 +44,4 @@ Open your browser to: `http://127.0.0.1:8000`
 ```
 
 Application Preview:
-<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/e3c1026c-1c68-4e96-a651-e9ef37354dd7" />
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/fe722354-2484-4dfd-94d3-e11a031cffab" />
