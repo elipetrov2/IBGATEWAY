@@ -1,0 +1,557 @@
+/* === Theme Design Tokens === */
+:root {
+  --bg-root: #0b0f17;
+  --bg-panel: #131924;
+  --bg-elevated: #1b2333;
+  --border: #253046;
+  --text: #e5ecf6;
+  --text-muted: #8b9bb4;
+  --accent: #3b82f6;
+  --buy: #16a34a;
+  --buy-hover: #15803d;
+  --sell: #dc2626;
+  --sell-hover: #b91c1c;
+  --warn: #f59e0b;
+  --pos: #22c55e;
+  --neg: #ef4444;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* === Base Reset & Full-Viewport App Shell === */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-root);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  gap: 8px;
+  padding: 8px;
+}
+
+/* === Top Navigation Bar & Inputs === */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  flex-shrink: 0;
+}
+
+.topbar-left, .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.brand-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.search-form {
+  display: flex;
+  gap: 6px;
+}
+
+.search-form input {
+  width: 170px;
+  text-transform: uppercase;
+}
+
+input, select {
+  background: var(--bg-root);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: var(--accent);
+}
+
+/* === Status Pills, Account Metrics & Badges === */
+.pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.pill-muted {
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+.pill-connected {
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.pill-disconnected {
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.pill-warning {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.account-metrics {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge-accent {
+  background: rgba(59, 130, 246, 0.18);
+  color: #60a5fa;
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+/* === Button Variants === */
+.btn {
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #fff;
+  padding: 7px 12px;
+  font-size: 13px;
+  transition: background 0.15s ease;
+}
+
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-xs { padding: 4px 8px; font-size: 11px; }
+.btn-primary { background: var(--accent); }
+.btn-primary:hover { background: #2563eb; }
+.btn-secondary { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: #242f44; }
+.btn-accent { background: #0f766e; }
+.btn-accent:hover { background: #0d9488; }
+.btn-buy { background: var(--buy); flex: 1; padding: 10px; }
+.btn-buy:hover { background: var(--buy-hover); }
+.btn-sell { background: var(--sell); flex: 1; padding: 10px; }
+.btn-sell:hover { background: var(--sell-hover); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.link-btn {
+  background: none;
+  border: none;
+  color: #60a5fa;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0;
+}
+
+.link-btn:hover { text-decoration: underline; }
+
+.btn-row {
+  display: flex;
+  gap: 6px;
+}
+
+/* === 3-Column Workspace Grid & Panel Containers === */
+.workspace {
+  display: grid;
+  grid-template-columns: 300px 1fr 290px;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.subtext {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* === Screener Sidebar & Background Sync Progress Bar === */
+.screener-table-wrap {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.sync-progress {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.sync-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.progress-track {
+  height: 5px;
+  background: var(--bg-root);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+/* === Shared Sticky-Header Financial Data Tables === */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border);
+  z-index: 1;
+}
+
+.data-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid rgba(37, 48, 70, 0.55);
+  font-size: 12px;
+}
+
+.data-table th.num, .data-table td.num {
+  text-align: right;
+}
+
+.screener-table tbody tr {
+  cursor: pointer;
+}
+
+.screener-table tbody tr:hover {
+  background: var(--bg-elevated);
+}
+
+.screener-table tbody tr.active-row {
+  background: rgba(59, 130, 246, 0.16);
+}
+
+.empty-cell {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 18px !important;
+}
+
+.pos { color: var(--pos); }
+.neg { color: var(--neg); }
+
+/* === Chart Toolbar, Segmented Switchers & Canvas === */
+.chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chart-symbol-info {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.chart-symbol {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.chart-price {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-change {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--bg-root);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.seg-btn {
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-radius: 4px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.segmented-xs .seg-btn {
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+.chart-note {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+  padding: 5px 12px;
+  font-size: 11px;
+}
+
+.chart-wrapper {
+  position: relative;
+  flex: 1;
+  min-height: 260px;
+}
+
+.chart-container {
+  width: 100%;
+  height: 100%;
+}
+
+.chart-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+  background: rgba(11, 15, 23, 0.72);
+  padding: 3px 7px;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* === Order Ticket Form & Toast Notifications === */
+.order-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.field-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.field-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.checkbox-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: var(--bg-root);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.checkbox-row small {
+  color: var(--text-muted);
+}
+
+.order-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.toast-area {
+  margin-top: auto;
+  padding: 0 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.toast {
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.toast-success { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+.toast-error { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+.toast-info { border-color: rgba(59, 130, 246, 0.45); color: #93c5fd; }
+
+/* === Bottom Tabbed Panel (Open Orders / Positions / History) === */
+.bottom-panel {
+  height: 215px;
+  flex-shrink: 0;
+}
+
+.bottom-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+
+.bottom-content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.tab-pane {
+  display: none;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* === Responsive Narrow-Screen Adjustment === */
+@media (max-width: 1080px) {
+  .workspace {
+    grid-template-columns: 240px 1fr 260px;
+  }
+}

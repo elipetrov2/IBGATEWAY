@@ -1,0 +1,40 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Market data, databases & logs
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+*.csv
+data/
+logs/
+*.log
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*.docx
+
+# Original starter reference (excluded from upload)
+pythonProject/

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- === Document Head & Lightweight Charts CDN === -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IBKR Paper Terminal</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <!-- Pinned to TradingView Lightweight Charts v4.2.3 standalone build for addCandlestickSeries API stability -->
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- === Top Navigation Bar: Ticker Search, SQLite Stats & IB Gateway Status === -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>IBKR Paper Terminal</span>
+        </div>
+        <form id="symbol-search-form" class="search-form">
+          <input
+            id="symbol-search-input"
+            type="text"
+            placeholder="Ticker (e.g. NVDA, AAPL)"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-secondary btn-sm">Load</button>
+        </form>
+      </div>
+
+      <div class="topbar-right">
+        <span id="db-stats-pill" class="pill pill-muted">SQLite: -- bars</span>
+        <span id="account-metrics" class="account-metrics">NetLiq: -- | BP: --</span>
+        <span id="ib-status-pill" class="pill pill-disconnected">
+          Disconnected (127.0.0.1:4002)
+        </span>
+        <button id="ib-connect-btn" class="btn btn-primary btn-sm">Connect IB</button>
+      </div>
+    </header>
+
+    <!-- === Main 3-Column Trading Workspace === -->
+    <main class="workspace">
+      <!-- === Left Sidebar: Market Cap Screener & Bulk SQLite History Sync === -->
+      <aside class="panel screener-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Market Cap Screener</h2>
+            <span class="subtext">Sorted by Market Cap (Desc)</span>
+          </div>
+          <div class="btn-row">
+            <button id="refresh-screener-btn" class="btn btn-secondary btn-xs">Refresh</button>
+            <button id="sync-history-btn" class="btn btn-accent btn-xs">Sync History</button>
+          </div>
+        </div>
+
+        <!-- Live progress bar updated over WebSocket during background 4-timeframe SQLite sync -->
+        <div id="sync-progress-wrap" class="sync-progress hidden">
+          <div class="sync-progress-meta">
+            <span id="sync-progress-label">Syncing...</span>
+            <span id="sync-progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="sync-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="screener-table-wrap">
+          <table class="data-table screener-table">
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th class="num">Mkt Cap</th>
+                <th class="num">Price</th>
+                <th class="num">Chg %</th>
+              </tr>
+            </thead>
+            <tbody id="screener-tbody">
+              <tr><td colspan="4" class="empty-cell">Loading screener...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </aside>
+
+      <!-- === Center Panel: Lightweight Charts Canvas & Timeframe/Range Switchers === -->
+      <section class="panel chart-panel">
+        <div class="chart-toolbar">
+          <div class="chart-symbol-info">
+            <span id="chart-symbol" class="chart-symbol">NVDA</span>
+            <span id="chart-price" class="chart-price">--</span>
+            <span id="chart-change" class="chart-change">--</span>
+            <span id="chart-source-badge" class="badge">--</span>
+          </div>
+
+          <div class="chart-controls">
+            <!-- Candle interval switcher -->
+            <div class="segmented" id="timeframe-buttons" aria-label="Timeframe">
+              <button class="seg-btn active" data-tf="5m">5min</button>
+              <button class="seg-btn" data-tf="1h">1 Hour</button>
+              <button class="seg-btn" data-tf="1D">1D</button>
+              <button class="seg-btn" data-tf="1W">1W</button>
+            </div>
+
+            <!-- Lookback history window switcher -->
+            <div class="segmented" id="range-buttons" aria-label="History Range">
+              <button class="seg-btn active" data-range="1D">1 Day</button>
+              <button class="seg-btn" data-range="1W">1 Week</button>
+              <button class="seg-btn" data-range="1Y">1 Year</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Informational notice (e.g. Yahoo 60d intraday limit or cached SQLite fallback) -->
+        <div id="chart-note-banner" class="chart-note hidden"></div>
+
+        <div class="chart-wrapper">
+          <div id="chart-container" class="chart-container"></div>
+          <div class="chart-hint">Click chart to copy price into Limit Price</div>
+        </div>
+      </section>
+
+      <!-- === Right Panel: Direct IBKR Paper Order Ticket === -->
+      <aside class="panel ticket-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Order Ticket</h2>
+            <span class="subtext">Paper Account • Local Port 4002</span>
+          </div>
+          <span id="ticket-symbol-badge" class="badge badge-accent">NVDA</span>
+        </div>
+
+        <form id="order-form" class="order-form" onsubmit="return false;">
+          <!-- Limit Price input + quick 'Use Last' button -->
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="limit-price-input">Limit Price ($)</label>
+              <button type="button" id="use-last-btn" class="link-btn">Use Last</button>
+            </div>
+            <input
+              id="limit-price-input"
+              type="number"
+              step="0.01"
+              min="0.01"
+              placeholder="0.00"
+              required
+            />
+          </div>
+
+          <!-- Amount input with Shares vs USD $ sizing toggle -->
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="amount-input">Amount</label>
+              <div class="segmented segmented-xs" id="amount-mode-toggle">
+                <button type="button" class="seg-btn active" data-mode="SHARES">Shares</button>
+                <button type="button" class="seg-btn" data-mode="USD">USD $</button>
+              </div>
+            </div>
+            <input
+              id="amount-input"
+              type="number"
+              step="1"
+              min="1"
+              value="10"
+              required
+            />
+            <div id="order-estimate" class="field-hint">Est: -- shares • $--</div>
+          </div>
+
+          <!-- Time in Force selector -->
+          <div class="field-group">
+            <label for="tif-select">Time in Force (TIF)</label>
+            <select id="tif-select">
+              <option value="DAY" selected>DAY</option>
+              <option value="GTC">GTC (Good-Til-Canceled)</option>
+              <option value="IOC">IOC (Immediate-or-Cancel)</option>
+              <option value="FOK">FOK (Fill-or-Kill)</option>
+            </select>
+          </div>
+
+          <!-- Extended session flags: Outside RTH & Overnight -->
+          <div class="checkbox-stack">
+            <label class="checkbox-row">
+              <input id="outside-rth-chk" type="checkbox" />
+              <span>Outside RTH <small>(Pre / After-Hours)</small></span>
+            </label>
+            <label class="checkbox-row">
+              <input id="overnight-chk" type="checkbox" />
+              <span>Overnight <small>(8:00 PM – 3:50 AM ET)</small></span>
+            </label>
+            <div id="overnight-hint" class="field-hint hidden">
+              Overnight uses IBKR OVERNIGHT venue (or SMART includeOvernight with Outside RTH). Pure OVERNIGHT requires TIF = DAY.
+            </div>
+          </div>
+
+          <!-- Direct Buy / Sell Limit execution buttons -->
+          <div class="order-actions">
+            <button type="button" id="buy-btn" class="btn btn-buy">BUY LIMIT</button>
+            <button type="button" id="sell-btn" class="btn btn-sell">SELL LIMIT</button>
+          </div>
+        </form>
+
+        <!-- Ephemeral order confirmation / error toast stack -->
+        <div id="toast-area" class="toast-area"></div>
+      </aside>
+    </main>
+
+    <!-- === Bottom Panel: Live IBKR Open Orders, Positions & SQLite Order History === -->
+    <section class="panel bottom-panel">
+      <div class="bottom-header">
+        <div class="tabs" id="bottom-tabs">
+          <button class="tab-btn active" data-tab="open-orders">Open Orders</button>
+          <button class="tab-btn" data-tab="positions">Positions</button>
+          <button class="tab-btn" data-tab="order-history">Order History (SQLite)</button>
+        </div>
+        <button id="refresh-orders-btn" class="btn btn-secondary btn-xs">Refresh IB</button>
+      </div>
+
+      <div class="bottom-content">
+        <!-- Tab 1: Active IBKR orders with one-click cancel -->
+        <div id="tab-open-orders" class="tab-pane active">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>IB ID</th>
+                <th>Symbol</th>
+                <th>Action</th>
+                <th class="num">Qty</th>
+                <th class="num">Limit</th>
+                <th>TIF</th>
+                <th>RTH / OVN</th>
+                <th>Route</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="open-orders-tbody">
+              <tr><td colspan="10" class="empty-cell">No open orders</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tab 2: Live paper-account positions -->
+        <div id="tab-positions" class="tab-pane">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Account</th>
+                <th>Symbol</th>
+                <th class="num">Quantity</th>
+                <th class="num">Avg Cost</th>
+              </tr>
+            </thead>
+            <tbody id="positions-tbody">
+              <tr><td colspan="4" class="empty-cell">No open positions</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tab 3: Persisted SQLite order audit log -->
+        <div id="tab-order-history" class="tab-pane">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>IB ID</th>
+                <th>Symbol</th>
+                <th>Action</th>
+                <th class="num">Qty</th>
+                <th class="num">Limit</th>
+                <th>TIF</th>
+                <th>Outside RTH</th>
+                <th>Overnight</th>
+                <th>Route</th>
+                <th>Status</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody id="order-history-tbody">
+              <tr><td colspan="12" class="empty-cell">No order history</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Application controller script -->
+  <script src="/static/app.js"></script>
+</body>
+</html>
